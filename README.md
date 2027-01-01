@@ -1,59 +1,46 @@
-# Hyperledger Fabric Chaincode Builder
+# Hyperledger Fabric Chaincode Studio
 
-A visual drag-and-drop interface for generating Hyperledger Fabric chaincode in Go. This application allows developers to rapidly prototype and create chaincode by visually connecting blocks that represent different chaincode operations.
+A visual node-based IDE for designing, validating, simulating, and exporting production-ready **Hyperledger Fabric** smart contracts in **Go (Contract API v2)** and **TypeScript (`fabric-contract-api`)**.
 
 ![Hyperledger Fabric Chaincode Builder Screenshot](public/hlf-chaincode-builder.png)
 
 ## Features
 
-- **Visual Block Programming**: Drag and drop blocks to design your chaincode logic
-- **Multiple Block Types**: Support for core functions, asset operations (create, read, update, delete, exists), state management, crypto, identity, and events
-- **Asset Management**: 
-  - Create custom asset types with configurable fields
-  - Edit and delete asset fields, including default ones (ID, Description, Owner, Value)
-  - Define field properties including name, type, and JSON tags
-- **Code Generation**: 
-  - Automatic Go chaincode generation based on your visual design
-  - Copy code to clipboard with one click
-  - Download generated code as a .go file
-- **Light/Dark Mode**: User-selectable theme preferences
-- **Adjustable Interface**: Resizable property panel with persistent width settings
-- **Modular Architecture**: Well-organized component structure for better maintainability
-
-
-## Usage Guide
-
-1. **Design Your Chaincode**: 
-   - Drag blocks from the left panel onto the canvas
-   - Connect blocks to create your chaincode flow
-   - Configure block properties in the right panel
-
-2. **Define Asset Structure**:
-   - Add, edit, or delete asset fields in the property panel
-   - Customize field types and JSON tags
-   - Resize the property panel by dragging its left edge
-   - Double-click the resize handle to reset to default width
-
-3. **Generate Code**:
-   - Click the "Generate Code" button to view the Go chaincode
-   - Copy the generated code or export it to a file
-
-## Application Structure
-
-The application is built with a modular architecture:
-
-- `src/components/`: UI components (Header, BlockPalette, Canvas, PropertyPanel, etc.)
-- `src/utils/`: Utility functions and code generation logic
-- `src/ThemeContext.jsx`: Theme management
+- **Interactive Node-Graph Canvas** (`@xyflow/react`):
+  - Drag, reposition, pan, zoom, snap-to-grid, minimap, auto-layout, and Undo/Redo (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Y`).
+  - Wire **Guard** blocks (`Check ACL (ABAC)`, `Check Org MSP`, `Verify Signature`, `Get Creator`) into any transaction block and connect transactions to **Post-Hook Event** blocks (`Emit Event`) to generate real control flow.
+- **21 Hyperledger Fabric Blocks** across 7 categories:
+  - **Core**: `Init Ledger`, `Custom Transaction`
+  - **Asset Operations**: `Create`, `Read`, `Update`, `Delete`, `Transfer Ownership`, `Query All`, `Asset History` (`GetHistoryForKey`), `CouchDB Rich Query` (with Mango selector builder, pagination, and index generation)
+  - **State Management**: `Put State`, `Get State`, `Delete State`, `Get State Range`, `Composite Key` (create & partial query)
+  - **Private Data Collections (PDC)**: `Put Private Data`, `Get Private Data` / `GetPrivateDataHash`, plus auto-generated `collections_config.json`
+  - **Identity & Access**: `Check ACL (ABAC)`, `Check Org MSP`, `Get Creator`
+  - **Cryptography**: `Verify Signature` (ECDSA ASN.1 & SHA-256)
+  - **Events**: `Emit Event` (`SetEvent`)
+- **Multi-Asset Schema Designer**:
+  - Define multiple asset models (e.g., `Product`, `Shipment`, `PatientRecord`) with configurable fields, Go/TS types, JSON tags, and primary ledger key selection.
+- **Multi-Language & Production Package Export (`.zip`)**:
+  - Switch seamlessly between **Go (`fabric-contract-api-go/v2`)** and **TypeScript (`fabric-contract-api`)**.
+  - Live syntax-highlighted split-pane code preview that highlights and scrolls to the selected block's generated method.
+  - Download a complete ready-to-deploy `.zip` package containing chaincode source, `go.mod` / `package.json`, unit test scaffold, CCaaS `Dockerfile`, `collections_config.json` (when PDC blocks are used), CouchDB index JSONs, and a tailored `README.md` with exact `peer lifecycle chaincode` & `peer chaincode invoke/query` CLI commands.
+- **Real-Time Validation Diagnostics**:
+  - Detects invalid identifiers, Go keyword collisions, duplicate function names, unattached guards, invalid Mango JSON selectors, and missing fields—with one-click node focus.
+- **In-Browser Fabric Ledger Simulator**:
+  - Test-drive your designed chaincode right in the browser with zero Docker setup.
+  - Configure mock caller identity (Org MSP ID, X.509 Client ID, ABAC attributes), invoke transactions, verify guard enforcement, and inspect live **World State**, **Private Data Collections**, **Transaction Audit Log**, and **Emitted Events**.
+- **Domain Templates & Backward-Compatible Project Import/Export**:
+  - Built-in templates for Basic CRUD, CRUD + ABAC & Events, Multi-Asset Supply Chain, Healthcare EHR (PDC + ABAC), Land & Property Registry (CouchDB + History), and Carbon Credit Ledger.
+  - Automatically migrates legacy v1 project JSON exports and `localStorage` state.
 
 ## Development
 
 ### Built With
 
-- React 19
-- Vite 6
-- TailwindCSS
-- Lucide React icons
+- React 19 & Vite 6
+- `@xyflow/react` (React Flow)
+- TailwindCSS & Lucide React icons
+- PrismJS (syntax highlighting) & JSZip (package export)
+- Vitest (automated unit & simulator tests)
 
 ### Scripts
 
@@ -61,23 +48,8 @@ The application is built with a modular architecture:
 - `npm run build`: Build for production
 - `npm run preview`: Preview production build
 - `npm run lint`: Run ESLint
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- `npm test`: Run Vitest unit & integration test suite
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- Hyperledger Fabric community
-- React and Vite teams
-- All contributors to this project
+This project is licensed under the MIT License.
