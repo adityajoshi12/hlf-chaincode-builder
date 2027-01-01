@@ -10,7 +10,25 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: DCO Check
-        uses: docker://ghcr.io/codfish/verify-dco:latest
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          fetch-depth: 0
+      - name: Verify DCO Sign-off
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          FAILED=0
+
+          for sha in $(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}"); do
+            msg=$(git log -1 --format=%B "$sha")
+            if ! echo "$msg" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing a valid 'Signed-off-by: Name <email>' trailer."
+              FAILED=1
+            else
+              echo "OK: $sha has valid DCO sign-off"
+            fi
+          done
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "One or more commits failed DCO verification. Run 'git commit --amend --signoff' to fix."
+            exit 1
+          fi
